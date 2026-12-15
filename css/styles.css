@@ -102,8 +102,8 @@ body {
 a, button { font-family: inherit; color: inherit; }
 a { cursor: pointer; text-decoration: none; }
 
-.w { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-.m .w { padding: 0 16px; }
+.w { max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.m .w { padding-left: 16px; padding-right: 16px; }
 
 .c { border: 1px solid var(--bd); border-radius: 8px; background: #fff; }
 .mu { color: var(--mu); }
@@ -295,6 +295,7 @@ a { cursor: pointer; text-decoration: none; }
   .g2, .gh, .gc, .gd, .g3, .ad { grid-template-columns: 1fr; }
   .g6 { grid-template-columns: repeat(3, 1fr); }
   .h1 { font-size: 32px; }
+  .ad .g4 { gap: 10px; }
   .ad aside {
     flex-direction: row !important;
     overflow-x: auto;
@@ -303,11 +304,13 @@ a { cursor: pointer; text-decoration: none; }
     gap: 6px;
     border-right: 0 !important;
     border-bottom: 1px solid #E2ECE7;
-    padding: 10px 12px !important;
+    padding: 8px 12px !important;
     align-items: center;
+    scrollbar-width: none;
   }
+  .ad aside::-webkit-scrollbar { display: none; }
   .ad aside > * { flex: none; margin: 0 !important; }
-  .ad aside .mt-auto, .ad aside .mu { display: none; }
+  .ad aside .mt-auto, .ad aside .mu, .ad aside .adm-brand { display: none !important; }
   .ad main { padding: 14px !important; }
   .overflow-x-auto { -webkit-overflow-scrolling: touch; }
 }
