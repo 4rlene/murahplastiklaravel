@@ -22,7 +22,8 @@ const IC = {
   grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
   home: '<path d="M4 11l8-7 8 7v9H4z"/>',
   star: '<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2-5.6 3.2 1.3-6.2L3 9.5l6.3-.7z"/>',
-  play: '<polygon points="6,4 20,12 6,20"/>'
+  play: '<polygon points="6,4 20,12 6,20"/>',
+  printer: '<path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>'
 };
 const ic = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${IC[n]}</svg>`;
 
@@ -55,7 +56,7 @@ const STORE_KEY = 'mp_proto_v3';
 function saveState() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({ S, O, IN, AD }));
-  } catch (e) {}
+  } catch (e) { }
 }
 function loadState() {
   try {
@@ -66,10 +67,10 @@ function loadState() {
     if (Array.isArray(d.O)) { O.length = 0; O.push(...d.O); }
     if (Array.isArray(d.IN)) { IN.length = 0; IN.push(...d.IN); }
     if (Array.isArray(d.AD)) { AD.length = 0; AD.push(...d.AD); }
-  } catch (e) {}
+  } catch (e) { }
 }
 function resetDemo() {
-  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { }
   location.reload();
 }
 loadState();
@@ -114,7 +115,7 @@ function onSearchInput(el) {
   S.kw = el.value; S.cpage = 1;
   if (S.pg === 'cat') {
     const pos = el.selectionStart; rn();
-    const d = $('#dsearch'); if (d) { d.focus(); try { d.setSelectionRange(pos, pos); } catch (e) {} }
+    const d = $('#dsearch'); if (d) { d.focus(); try { d.setSelectionRange(pos, pos); } catch (e) { } }
   }
 }
 
@@ -123,32 +124,65 @@ const AVAIL_SZ = [
   { s: '12×25', w: 12, h: 25 }, { s: '15×25', w: 15, h: 25 }, { s: '20×30', w: 20, h: 30 },
   { s: '25×35', w: 25, h: 35 }, { s: '30×40', w: 30, h: 40 }
 ];
-function calcSize() {
-  const lb = Math.max(1, parseFloat($('#sz-l')?.value) || 0);
-  const pj = Math.max(1, parseFloat($('#sz-p')?.value) || 0);
-  const tb = Math.max(0, parseFloat($('#sz-t')?.value) || 0);
-  const jn = $('#sz-j')?.value || 'Kue/Makanan';
-  const recW = Math.ceil(lb + tb + 2);
-  const recH = Math.ceil(pj + tb + 3);
-  const match = AVAIL_SZ.find(x => x.w >= recW && x.h >= recH) || AVAIL_SZ[AVAIL_SZ.length - 1];
-  const tip = jn === 'Kue/Makanan' ? 'Rekomendasi: OPP Lem 30 mikron atau Gusset Roti' : jn === 'Pakaian/Aksesori' ? 'Rekomendasi: OPP Lem Tebal 40–50 mikron' : 'Rekomendasi: OPP Lem 30–40 mikron / Ziplock';
-  if ($('#sz-res')) {
-    $('#sz-res').innerHTML = `<div class="text-xs font-bold" style="color:var(--g)">REKOMENDASI UKURAN PLASTIK</div><div class="text-lg font-extrabold mt-1">${recW} × ${recH} cm <span class="text-xs font-normal mu">(terdekat di katalog: <b>${match.s.replace('×', ' × ')} cm</b>)</span></div><div class="text-xs mu mt-1">${tip}</div>`;
-    $('#sz-btn').setAttribute('data-sz', match.s);
+let szType = 'lem';
+function setSizeType(t) {
+  szType = t;
+  const bL = $('#sz-t-lem'), bN = $('#sz-t-nonlem');
+  if (bL && bN) {
+    bL.className = `bt flex-1 ${t === 'lem' ? 'k' : 'o'}`;
+    bN.className = `bt flex-1 ${t === 'nonlem' ? 'k' : 'o'}`;
   }
-}
-function modalUkuran() {
-  mdl(`<div class="c p-5 w-full" style="max-width:480px"><div class="flex justify-between items-center mb-3"><b class="text-base">Kalkulator Cek Ukuran Plastik</b><button onclick="cl()" aria-label="Tutup" style="background:none;border:0;font-size:22px">×</button></div><p class="mu text-xs mb-3">Masukkan dimensi barang Anda untuk mendapatkan rekomendasi ukuran plastik yang pas.</p><div class="grid gap-2.5 text-[13px]"><div class="grid grid-cols-3 gap-2"><label>Lebar (cm)<input id="sz-l" class="in mt-1" type="number" min="1" value="10" oninput="calcSize()"></label><label>Panjang (cm)<input id="sz-p" class="in mt-1" type="number" min="1" value="18" oninput="calcSize()"></label><label>Tebal/Tinggi<input id="sz-t" class="in mt-1" type="number" min="0" value="3" oninput="calcSize()"></label></div><label>Jenis Produk<select id="sz-j" class="in mt-1" onchange="calcSize()"><option>Kue/Makanan</option><option>Pakaian/Aksesori</option><option>Dokumen/Barang Umum</option></select></label></div><div id="sz-res" class="p-3 mt-3 rounded-lg" style="background:#E8F7F0"></div><div class="flex gap-2 mt-4"><button id="sz-btn" data-sz="15×25" class="bt y flex-1" onclick="S.f={s:[this.getAttribute('data-sz')]};S.cat='Semua';S.kw='';cl();go('cat')">Cari Ukuran Ini di Katalog</button><button class="bt o" onclick="cl()">Tutup</button></div></div>`);
   calcSize();
 }
+function goToSize(sz) {
+  cl();
+  S.f = { s: [sz] };
+  S.cat = 'Semua';
+  S.kw = '';
+  S.cpage = 1;
+  go('cat');
+}
+function calcSize() {
+  const lb = Math.max(0, parseFloat($('#sz-l')?.value) || 0);
+  const pj = Math.max(0, parseFloat($('#sz-p')?.value) || 0);
+  const tb = Math.max(0, parseFloat($('#sz-t')?.value) || 0);
+  const reqW = +(lb + tb + 2).toFixed(1);
+  const reqL = +(pj + tb + (szType === 'lem' ? 4 : 3)).toFixed(1);
+  const match = AVAIL_SZ.find(x => x.w >= reqW && x.h >= reqL);
+  const overMax = !match;
+  const bestSize = match ? match.s : '30×40';
+  const bestLabel = bestSize.replace('×', ' × ') + ' cm';
+  if ($('#sz-res')) {
+    $('#sz-res').innerHTML = `
+      <div class="text-xs mu">Ukuran Ideal Minimal: <b style="color:#111">${reqW} × ${reqL} cm</b></div>
+      <div class="mt-2 flex items-center justify-between gap-2 flex-wrap">
+        <span class="text-xs font-semibold">Rekomendasi Ukuran Tersedia:</span>
+        <span class="px-3 py-1 rounded-lg text-base font-extrabold" style="background:#059669;color:#fff">${bestLabel}</span>
+      </div>
+      ${overMax ? `<div class="text-xs font-semibold mt-2 px-2.5 py-1.5 rounded" style="background:#FEF3C7;color:#92400E">Untuk ukuran ekstra besar, hubungi Admin</div>` : ''}
+      <div class="text-xs mu mt-2 leading-5">Sudah termasuk kelonggaran ketebalan barang &amp; lipatan perekat agar plastik tidak mudah sobek.</div>`;
+  }
+  const btn = $('#sz-btn');
+  if (btn) {
+    btn.textContent = `Lihat Produk Ukuran ${bestLabel}`;
+    btn.setAttribute('onclick', `goToSize('${bestSize}')`);
+  }
+}
+function openSizeCalc() {
+  szType = 'lem';
+  mdl(`<div class="c p-5 w-full" style="max-width:420px"><div class="flex justify-between items-center mb-3"><b class="text-base">Cek Ukuran Plastik yang Pas</b><button onclick="cl()" aria-label="Tutup" style="background:none;border:0;font-size:22px;line-height:1">×</button></div><div class="grid gap-3 text-[13px]"><div class="grid grid-cols-3 gap-2"><label class="text-xs font-semibold">Lebar Barang (cm)<input id="sz-l" class="in mt-1" type="number" min="1" placeholder="10" value="10" oninput="calcSize()"></label><label class="text-xs font-semibold">Panjang / Tinggi (cm)<input id="sz-p" class="in mt-1" type="number" min="1" placeholder="15" value="15" oninput="calcSize()"></label><label class="text-xs font-semibold">Tebal Barang (cm)<input id="sz-t" class="in mt-1" type="number" min="0" placeholder="3" value="3" oninput="calcSize()"></label></div><div><div class="text-xs font-semibold mb-1.5">Tipe Kemasan</div><div class="flex gap-2"><button type="button" id="sz-t-lem" class="bt k flex-1" style="height:36px;font-size:12px" onclick="setSizeType('lem')">Dengan Lem (OPP)</button><button type="button" id="sz-t-nonlem" class="bt o flex-1" style="height:36px;font-size:12px" onclick="setSizeType('nonlem')">Tanpa Lem / Ziplock</button></div></div><button type="button" class="bt y w-full" style="height:38px;font-size:13px" onclick="calcSize()">Hitung Ukuran</button></div><div id="sz-res" class="p-3.5 mt-3 rounded-lg border" style="background:#E8F7F0;border-color:#CBEAD9"></div><button id="sz-btn" class="bt gr w-full mt-3" onclick="goToSize('15×25')">Lihat Produk Ukuran 15 × 25 cm</button></div>`);
+  calcSize();
+}
+const modalUkuran = openSizeCalc;
 
 function modalVoucher() {
   const cards = S.promos.filter(p => ['MUPABARU', 'GROSIR50', 'ONGKIR10'].includes(p.code));
   mdl(`<div class="c p-5 w-full" style="max-width:460px"><div class="flex justify-between items-center mb-3"><b class="text-base">Klaim Voucher Belanja</b><button onclick="cl()" aria-label="Tutup" style="background:none;border:0;font-size:22px">×</button></div><p class="mu text-xs mb-3">Pilih salah satu voucher untuk langsung diaktifkan di keranjang Anda.</p><div class="grid gap-3">${cards.map(p => `<div class="c p-3 flex justify-between items-center gap-3" style="background:var(--sf)"><div><b style="color:var(--g)">${p.code}</b><div class="text-xs mu mt-0.5">${p.desc}</div></div><button class="bt k" style="height:34px;padding:0 12px;font-size:12px" onclick="S.vc='${p.code}';S.vo=1;cl();tt('Voucher ${p.code} diaktifkan di keranjang');rn()">Pakai Voucher</button></div>`).join('')}</div><button class="bt o w-full mt-4" onclick="cl()">Tutup</button></div>`);
 }
 
-function modalRFQ() {
-  mdl(`<div class="c p-5 w-full" style="max-width:440px"><div class="flex justify-between items-center mb-3"><b class="text-base">Minta Penawaran Partai Besar</b><button onclick="cl()" aria-label="Tutup" style="background:none;border:0;font-size:22px">×</button></div><p class="mu text-xs mb-3">Dapatkan harga khusus grosir untuk pembelian partai besar atau ukuran custom.</p><div class="grid gap-2.5 text-[13px]"><label>Nama / Nama Usaha<input id="rfq-nm" class="in mt-1" value="${esc(S.ad.us || S.ad.nm)}"></label><label>Jenis Plastik<select id="rfq-jp" class="in mt-1"><option>OPP Lem Tipis (30 mikron)</option><option>OPP Lem Tebal (40 mikron)</option><option>OPP Super Tebal (50 mikron)</option><option>Gusset Roti (PP)</option><option>Ziplock Bening (PE)</option><option>OPP Tanpa Lem</option></select></label><label>Perkiraan Jumlah Pak<input id="rfq-q" class="in mt-1" type="number" min="50" value="150"></label><label>Catatan<input id="rfq-ct" class="in mt-1" placeholder="Contoh: ukuran 15×25 cm, kirim ke Depok"></label></div><div class="flex gap-2 mt-4"><button class="bt gr flex-1" onclick="submitRFQ()">Kirim ke WhatsApp Admin</button><button class="bt o" onclick="cl()">Batal</button></div></div>`);
+function modalRFQ(preset) {
+  const isLogo = preset === 'logo';
+  mdl(`<div class="c p-5 w-full" style="max-width:440px"><div class="flex justify-between items-center mb-3"><b class="text-base">${isLogo ? 'Minta Penawaran Cetak Logo' : 'Minta Penawaran Partai Besar'}</b><button onclick="cl()" aria-label="Tutup" style="background:none;border:0;font-size:22px">×</button></div><p class="mu text-xs mb-3">${isLogo ? 'Cetak kemasan dengan logo usaha Anda. Konsultasikan jumlah warna, ukuran, dan minimal order.' : 'Dapatkan harga khusus grosir untuk pembelian partai besar atau ukuran custom.'}</p><div class="grid gap-2.5 text-[13px]"><label>Nama / Nama Usaha<input id="rfq-nm" class="in mt-1" value="${esc(S.ad.us || S.ad.nm)}"></label><label>Jenis Plastik<select id="rfq-jp" class="in mt-1"><option>OPP Lem Tipis (30 mikron)</option><option>OPP Lem Tebal (40 mikron)</option><option>OPP Super Tebal (50 mikron)</option><option>Gusset Roti (PP)</option><option>Ziplock Bening (PE)</option><option>OPP Tanpa Lem</option></select></label><label>Perkiraan Jumlah Pak<input id="rfq-q" class="in mt-1" type="number" min="50" value="${isLogo ? 300 : 150}"></label><label>Catatan<input id="rfq-ct" class="in mt-1" value="${isLogo ? 'Cetak logo custom 1-2 warna' : ''}" placeholder="Contoh: ukuran 15×25 cm, kirim ke Depok"></label></div><div class="flex gap-2 mt-4"><button class="bt gr flex-1" onclick="submitRFQ()">Kirim ke WhatsApp Admin</button><button class="bt o" onclick="cl()">Batal</button></div></div>`);
 }
 function submitRFQ() {
   const nm = $('#rfq-nm').value.trim(), jp = $('#rfq-jp').value, q = $('#rfq-q').value || 100, ct = $('#rfq-ct').value.trim();
@@ -228,11 +262,10 @@ function home() {
   const L = P.map((p, i) => [p, i]).filter(([p]) => !grp[S.tab] || grp[S.tab].includes(p.c));
   return `<section class="w ${M() ? 'py-4' : 'py-10'}"><div class="gh"><div><div class="eb ${M() ? 'mb-2' : 'mb-3'}">Kemasan pilihan, usaha berkelas</div><h1 class="h1 ${M() ? 'mb-2' : 'mb-3'}">Bening kemasannya.<br>Besar peluangnya.</h1><p class="mu ${M() ? 'mb-3' : 'mb-4'}" style="font-size:${M() ? 13.5 : 15}px;line-height:1.55;max-width:460px">Dari kreasi rumahan hingga bisnis yang terus tumbuh. Temukan kemasan OPP berkualitas, dengan harga yang masuk akal.</p>${M() ? `<div class="c px-3 py-2 mb-3 text-xs flex items-center gap-2" style="background:var(--sf)">${ic('gift', 14)}<span>Hemat 10% pesanan pertama · Kode <b>MUPABARU</b></span></div>` : `<div class="c p-3 mb-4 text-[13px]" style="max-width:420px"><b class="text-[11px] mu">KODE: MUPABARU</b><div class="flex items-center gap-2 mt-1">${ic('gift', 15)} Selamat datang! Hemat 10% untuk pesanan pertama</div><div class="mu text-xs mt-1">Min. belanja Rp100.000 · S&amp;K berlaku</div></div>`}<div class="flex gap-2.5 flex-wrap"><button class="bt y" onclick="S.cat='Semua';go('cat')">Temukan Kemasan →</button><button class="bt o" onclick="openDet(0)">Harga Grosir</button></div>${M() ? '' : '<p class="mu text-xs mt-3">Beli eceran mudah. Belanja grosir lebih hemat.</p>'}</div>
   ${M() ? `<div class="flex flex-col gap-2.5"><div class="th" style="height:148px;border-radius:10px;background:#EFEFED;border:1px solid var(--bd)"><span class="lb" style="left:10px;top:10px;border:0;font-weight:600;z-index:2">Koleksi Andalan Usaha</span>${pic(0, 'width:100%;height:100%;object-fit:cover')}</div><div class="c p-3 text-xs"><div class="flex justify-between items-center mb-2"><b>Harga Grosir OPP Tipis</b><span class="mu">Per pak (100 lbr)</span></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">${[['1–4 pak', 0], ['5–9 pak', 1], ['10–49 pak', 2], ['≥ 50 pak', 3]].map(([a, k]) => `<div class="flex justify-between items-center px-2.5 py-1.5 rounded border hr" style="${k == 2 ? 'background:var(--yl);border-color:#F3DF8A;font-weight:700' : 'background:var(--sf)'}"><span>${a}</span><span>${R(TT[k])}</span></div>`).join('')}</div></div></div>` : `<div class="th hth" style="height:400px;border-radius:12px;background:#EFEFED"><span class="lb" style="left:16px;top:16px;border:0;font-weight:600;z-index:2">Koleksi Andalan Usaha</span>${pic(0, 'width:100%;height:100%;object-fit:cover')}<div class="c absolute p-3 text-[13px]" style="right:16px;top:60px;width:210px;z-index:2"><b>Harga Grosir</b><div class="flex justify-between mu text-xs my-1"><span>Jumlah</span><span>Harga / pak</span></div>${[['1–4 pak', 0], ['5–9 pak', 1], ['10–49 pak', 2], ['≥ 50 pak', 3]].map(([a, k]) => `<div class="flex justify-between py-1 px-1.5 rounded ${k == 2 ? 'font-bold' : ''}" style="${k == 2 ? 'background:var(--yl)' : ''}"><span>${a}</span><span>${R(TT[k])}</span></div>`).join('')}</div><span class="absolute bottom-3 left-4 text-xs font-semibold px-2 py-1 rounded" style="background:rgba(255,255,255,.85);z-index:2">Bening · Kuat · Grosir hemat</span></div>`}</div></section>
-  <section class="w"><div class="g5">${[['Order Cepat Grosir', "openDet(0)", 'box'], ['Cek Ukuran Plastik', "modalUkuran()", 'grid'], ['Voucher', "modalVoucher()", 'tag'], ['Membership', "go('acc')", 'star'], ['Minta Penawaran Harga', "modalRFQ()", 'chat']].map(([t, a, i]) => `<a class="flex items-center gap-3 p-2 font-semibold text-[13px]" onclick="${a}"><span class="flex items-center justify-center rounded-lg" style="width:36px;height:36px;background:#E8F7F0;color:var(--g)">${ic(i)}</span>${t}</a>`).join('')}</div></section>
+  <section class="w"><div class="g5">${[['Order Cepat Grosir', "openDet(0)", 'box'], ['Cek Ukuran Plastik', "openSizeCalc()", 'grid'], ['Cetak Logo', "modalRFQ('logo')", 'printer'], ['Voucher', "modalVoucher()", 'tag'], ['Membership', "go('acc')", 'star'], ['Minta Penawaran', "modalRFQ()", 'chat']].map(([t, a, i]) => `<a class="flex items-center gap-2.5 p-2 font-semibold text-[13px]" onclick="${a}"><span class="flex items-center justify-center rounded-lg" style="width:34px;height:34px;background:#E8F7F0;color:var(--g)">${ic(i, 16)}</span>${t}</a>`).join('')}</div></section>
   <section class="w mt-4">${M() ? `<div class="c p-2.5 px-3 text-xs flex items-center justify-between gap-2" style="background:#FDF1C0;border-color:#F3DF8A"><span><b>Grosir Campur:</b> Hemat s/d 20%, boleh campur ukuran</span><span class="font-semibold" style="color:var(--am);white-space:nowrap">✓ Otomatis</span></div>` : `<div class="c p-3 px-4 flex flex-wrap items-center justify-between gap-3 text-[13px]" style="background:#FDF1C0;border-color:#F3DF8A"><div class="flex flex-wrap items-center gap-x-4 gap-y-1"><b>Grosir Campur Otomatis:</b><span>1–4 pak <b>Harga Normal</b></span><span>5–9 pak <b>Hemat s/d 6%</b></span><span>10–49 pak <b>Hemat s/d 10%</b></span><span>≥ 50 pak <b>Hemat s/d 20%</b></span></div><span class="text-xs font-semibold" style="color:var(--am)">✓ Boleh campur berbagai ukuran dalam satu produk</span></div>`}</section>
   <section class="border-y hr mt-6"><div class="w py-5"><div class="g4" style="gap:16px">${[['Kualitas terpilih', 'Bening, rapi, dan konsisten', 'shield'], ['Harga grosir bertingkat', 'Makin banyak, makin hemat', 'tag'], ['Kirim ke seluruh Indonesia', 'Pesanan diproses dengan cepat', 'box'], ['Konsultasi ukuran gratis', 'Kami bantu pilih yang pas', 'chat']].map(([a, b, i]) => `<div class="flex gap-3 items-start">${ic(i, 24)}<div><b class="text-[13px]">${a}</b><div class="mu text-xs">${b}</div></div></div>`).join('')}</div></div></section>
-  <section class="w mt-10"><h2 class="h2 mb-5">Semua Kategori</h2><div class="g6">${CAT.slice(1).map(([k, t], i) => `<a class="c p-2 text-center text-[13px]" onclick="S.cat='${k}';go('cat')"><div class="th" style="height:90px;margin-bottom:8px">${pic([0, 1, 4, 5, 2, 3][i])}</div>${t}</a>`).join('')}</div>
-  <div class="g3 mt-5">${[['Selamat datang! Hemat 10% pesanan pertama', 'Kode MUPABARU · Min. Rp100.000', "modalVoucher()"], ['Bebas pilih ukuran & ketebalan', 'Cek tabel ukuran 8×12 hingga 30×40 cm', "modalUkuran()"], ['Peluang reseller & grosir besar', 'Diskon khusus pembelian ≥ 100 pak', "modalRFQ()"]].map(([t, d, a]) => `<a class="c p-4 flex justify-between items-center gap-3" style="background:var(--sf)" onclick="${a}"><div><b class="text-[13px]">${t}</b><div class="mu text-xs mt-1">${d}</div></div><span class="mu">${ic('arrow', 16)}</span></a>`).join('')}</div></section>
+  <section class="w mt-10"><h2 class="h2 mb-5">Semua Kategori</h2><div class="g6">${CAT.slice(1).map(([k, t], i) => `<a class="c p-2 text-center text-[13px]" onclick="S.cat='${k}';go('cat')"><div class="th" style="height:90px;margin-bottom:8px">${pic([0, 1, 4, 5, 2, 3][i])}</div>${t}</a>`).join('')}</div></section>
   <section id="fs" class="mt-12" style="background:#111;color:#fff"><div class="w py-10"><div class="flex flex-wrap items-center justify-between gap-3 mb-6"><div class="flex items-center gap-3"><span style="color:var(--y)">${ic('bolt', 28)}</span><div><h2 class="h2">Flash Sale</h2><div class="text-xs" style="color:#bbb">Kemasan favorit, harga lebih istimewa. Hari ini saja.</div></div></div><div class="flex items-center gap-2 text-xs">Berakhir dalam ${['h', 'm', 's'].map(x => `<b id="cd${x}" class="rounded px-2 py-1" style="background:var(--y);color:#111;font-size:15px">00</b>`).join('')}<a class="ml-3 font-semibold underline" onclick="S.cat='Semua';S.pf=1;go('cat')">Lihat Semua Promo</a></div></div><div class="g4">${[0, 1, 2, 3].map(i => `<div style="color:#111">${pc(P[i], i, 1)}</div>`).join('')}</div></div></section>
   <section class="w mt-12"><div class="eb mb-2">Dipilih untuk usaha Anda</div><h2 class="h2">Kemasan tepat, kesan yang melekat.</h2><p class="mu my-2">Eceran untuk mulai. Grosir untuk tumbuh. Pilih ukuran dan ketebalan yang Anda butuhkan.</p><div class="flex gap-2 flex-wrap my-5">${Object.keys(grp).map(t => `<button class="bt ${S.tab == t ? 'k' : 'o'}" style="height:34px;padding:0 14px;font-size:13px" onclick="S.tab='${t}';rn()">${t == 'Semua' ? 'Semua Produk' : t}</button>`).join('')}</div><div class="g4">${L.map(([p, i]) => pc(p, i)).join('')}</div><div class="text-center mt-6"><button class="bt o" onclick="S.cat='Semua';go('cat')">Jelajahi Semua Kemasan →</button></div><div class="c p-3 mt-5 text-[13px] flex gap-2 items-center">${ic('gift', 16)} Butuh lebih dari 100 pak? Dapatkan penawaran khusus untuk bisnis Anda. <a class="font-semibold underline" onclick="modalRFQ()">Hubungi Tim Grosir</a></div></section>
   <section class="w mt-14"><div class="eb mb-2">Panduan Kemasan</div><div class="flex justify-between items-end mb-5 gap-3 flex-wrap"><h2 class="h2">Kenali kemasannya. Kembangkan usahanya.</h2><a class="text-[13px] font-semibold" style="color:var(--g)" onclick="modalInfo('Tips & Edukasi')">Lihat Semua Panduan →</a></div><div class="g3">${EDU.map((e, idx) => `<a class="c p-4 flex flex-col gap-2" onclick="modalEdu(${idx})"><div class="th mb-1" style="height:140px">${pic(e.img)}</div><span class="eb">${e.tag}</span><b style="font-size:15px">${e.title}</b><p class="mu text-xs leading-5">${e.desc}</p><span class="text-xs font-semibold mt-auto pt-2" style="color:var(--g)">Baca panduan →</span></a>`).join('')}</div></section>
@@ -258,10 +291,32 @@ const ftr = () => {
 function tg(k, v) { const a = S.f[k] = S.f[k] || []; a.includes(v) ? a.splice(a.indexOf(v), 1) : a.push(v); S.cpage = 1; rn(); }
 function resetCat() { S.f = {}; S.cat = 'Semua'; S.pf = 0; S.kw = ''; S.pmin = ''; S.pmax = ''; S.cpage = 1; rn(); }
 
+function catInlineCalc() {
+  const lb = Math.max(0, parseFloat($('#cat-sz-l')?.value) || 0);
+  const pj = Math.max(0, parseFloat($('#cat-sz-p')?.value) || 0);
+  const tb = Math.max(0, parseFloat($('#cat-sz-t')?.value) || 0);
+  const jn = $('#cat-sz-j')?.value || 'semua';
+  if (!lb || !pj) return tt('Masukkan lebar dan panjang barang terlebih dahulu');
+  const reqW = +(lb + tb + 2).toFixed(1);
+  const reqL = +(pj + tb + (jn === 'nonlem' ? 3 : 4)).toFixed(1);
+  const match = AVAIL_SZ.find(x => x.w >= reqW && x.h >= reqL);
+  const best = match ? match.s : '30×40';
+  S.f = { s: [best] };
+  if (jn === 'lem') S.f.l = ['Dengan Lem'];
+  else if (jn === 'nonlem') S.f.l = ['Tanpa Lem'];
+  S.cat = 'Semua';
+  S.kw = '';
+  S.cpage = 1;
+  rn();
+  tt(match ? `Menampilkan ukuran pas: ${best.replace('×', ' × ')} cm` : 'Ukuran > 30×40 cm, hubungi Admin untuk custom');
+}
+
 function cat() {
   const L = ftr();
-  const fl = `<aside class="c p-4 text-[13px]"><div class="flex justify-between"><b>Filter Produk</b><a class="font-semibold" style="color:var(--g)" onclick="resetCat()">Reset</a></div><div class="border-t hr my-3"></div><b class="mu text-xs">Kategori kemasan</b><div class="grid gap-2 my-3">${CAT.map(([k, t]) => `<label class="flex items-center gap-2"><input type="radio" name="kt" ${S.cat == k ? 'checked' : ''} onchange="S.cat='${k}';S.cpage=1;rn()"> ${t}</label>`).join('')}</div>${FG.map(([g, k, vs]) => `<div class="border-t hr pt-3 mt-3"><b class="text-xs">${g}</b><div class="grid gap-1.5 mt-2">${vs.map(v => `<label class="flex items-center gap-2"><input type="checkbox" ${(S.f[k] || []).includes(v) ? 'checked' : ''} onchange="tg('${k}','${v}')"> ${k == 'm' ? v + ' mikron' : v.replace('×', ' × ')}</label>`).join('')}</div></div>`).join('')}<div class="border-t hr pt-3 mt-3"><b class="text-xs">Rentang harga per pak</b><div class="grid gap-2 mt-2"><label class="text-xs mu">Minimum<input class="in mt-1" style="height:36px" type="number" min="0" placeholder="Rp0" value="${esc(S.pmin)}" onchange="S.pmin=this.value;rn()"></label><label class="text-xs mu">Maksimum<input class="in mt-1" style="height:36px" type="number" min="0" placeholder="Rp100.000" value="${esc(S.pmax)}" onchange="S.pmax=this.value;rn()"></label></div></div><div class="border-t hr pt-3 mt-3"><label class="flex items-center gap-2"><input type="checkbox" ${S.pf ? 'checked' : ''} onchange="S.pf=this.checked?1:0;rn()"> Hanya produk promo</label><label class="flex items-center gap-2 mt-1"><input type="checkbox" checked onchange="tt('Semua produk yang tampil stok tersedia')"> Stok tersedia</label></div><button class="bt y w-full mt-4" onclick="rn();tt('Filter diterapkan (${L.length} produk)')">Terapkan Filter</button><button class="bt o w-full mt-2" onclick="resetCat()">Reset Filter</button><div class="c p-3 mt-4 text-xs mu flex gap-2">${ic('gift', 16)} Belanja grosir? Harga otomatis lebih hemat mulai 5 pak.</div></aside>`;
-  return `<section class="w"><p class="text-xs mu mt-8"><a onclick="go('home')">Beranda</a> / Katalog Kemasan</p><div class="eb mt-3">Dipilih untuk usaha Anda</div><h1 class="h2 mt-1" style="font-size:${M() ? 26 : 34}px">Kemasan tepat, kesan yang melekat.</h1><p class="mu mt-2 mb-6">Eceran untuk mulai. Grosir untuk tumbuh. Pilih ukuran dan ketebalan yang Anda butuhkan.</p><div class="c p-3 text-[13px] mb-5 flex gap-2 items-center">${ic('gift', 16)} Selamat datang! Hemat 10% pesanan pertama · Kode MUPABARU · Min. Rp100.000</div>${S.kw ? `<div class="c p-2.5 px-3 text-[13px] mb-4 flex justify-between items-center" style="background:var(--sf)"><span>Hasil pencarian untuk: <b>"${esc(S.kw)}"</b> (${L.length} produk)</span><a class="text-xs font-semibold" style="color:var(--g)" onclick="S.kw='';rn()">Hapus pencarian ×</a></div>` : ''}<div class="gc">${M() ? `<div><button class="bt y w-full" onclick="S.fo=!S.fo;rn()">Filter Produk ${S.fo ? '▴' : '▾'}</button>${S.fo ? '<div class="mt-3">' + fl + '</div>' : ''}</div>` : fl}<div><div class="flex justify-between items-center mb-4 text-[13px] mu"><span>Menampilkan ${L.length ? '1–' + L.length : '0'} dari ${P.length} produk</span><select class="in" style="width:190px;height:38px" aria-label="Urutkan" onchange="S.ps=this.value;rn()"><option value="pop" ${S.ps == 'pop' ? 'selected' : ''}>Urutkan: Paling Populer</option><option value="lo" ${S.ps == 'lo' ? 'selected' : ''}>Harga Terendah</option><option value="hi" ${S.ps == 'hi' ? 'selected' : ''}>Harga Tertinggi</option></select></div>${L.length ? `<div class="g4" style="${M() ? '' : 'grid-template-columns:repeat(3,1fr)'}">${L.map(([p, i]) => pc(p, i)).join('')}</div><div class="flex justify-center gap-2 mt-6">${['‹', 1, 2, 3, '…', 6, '›'].map(x => `<a class="ck ${x == S.cpage ? 'sn' : ''}" style="width:34px;height:34px" onclick="if(typeof ${typeof x === 'number' ? x : "'" + x + "'"}==='number'){S.cpage=${typeof x === 'number' ? x : 1};rn()}else{tt('Menampilkan halaman '+S.cpage)}">${x}</a>`).join('')}</div><p class="text-center mu text-xs mt-3">${P.length} pilihan kemasan aktif untuk setiap tahap usaha Anda.</p>` : `<div class="c p-8 text-center"><b>Belum ada produk yang cocok</b><p class="mu my-2">Kurangi satu filter atau ubah kata kunci pencarian.</p><button class="bt o" onclick="resetCat()">Reset Filter</button></div>`}<div class="c p-3 mt-5 text-[13px] flex justify-between items-center gap-2 flex-wrap"><span>${ic('gift', 16)} Butuh lebih dari 100 pak?</span><a class="font-semibold underline" onclick="modalRFQ()">Hubungi Tim Grosir · 0812-8888-6720</a></div></div></div></section>`;
+  const logoCard = `<div class="p-4 mt-4 rounded-xl" style="background:#111;color:#fff"><div class="flex items-center gap-2 font-bold text-base">${ic('printer', 18)}<span>Cetak logo</span></div><p class="text-xs mt-1.5 mb-3" style="color:#ccc">Kemasan dengan logo usaha Anda.</p><button class="bt y" style="height:36px;padding:0 16px;font-size:12px" onclick="modalRFQ('logo')">Minta penawaran</button></div>`;
+  const fl = `<div><aside class="c p-4 text-[13px]"><div class="flex justify-between"><b>Filter Produk</b><a class="font-semibold" style="color:var(--g)" onclick="resetCat()">Reset</a></div><div class="border-t hr my-3"></div><b class="mu text-xs">Kategori kemasan</b><div class="grid gap-2 my-3">${CAT.map(([k, t]) => `<label class="flex items-center gap-2"><input type="radio" name="kt" ${S.cat == k ? 'checked' : ''} onchange="S.cat='${k}';S.cpage=1;rn()"> ${t}</label>`).join('')}</div>${FG.map(([g, k, vs]) => `<div class="border-t hr pt-3 mt-3"><b class="text-xs">${g}</b><div class="grid gap-1.5 mt-2">${vs.map(v => `<label class="flex items-center gap-2"><input type="checkbox" ${(S.f[k] || []).includes(v) ? 'checked' : ''} onchange="tg('${k}','${v}')"> ${k == 'm' ? v + ' mikron' : v.replace('×', ' × ')}</label>`).join('')}</div></div>`).join('')}<div class="border-t hr pt-3 mt-3"><b class="text-xs">Rentang harga per pak</b><div class="grid gap-2 mt-2"><label class="text-xs mu">Minimum<input class="in mt-1" style="height:36px" type="number" min="0" placeholder="Rp0" value="${esc(S.pmin)}" onchange="S.pmin=this.value;rn()"></label><label class="text-xs mu">Maksimum<input class="in mt-1" style="height:36px" type="number" min="0" placeholder="Rp100.000" value="${esc(S.pmax)}" onchange="S.pmax=this.value;rn()"></label></div></div><div class="border-t hr pt-3 mt-3"><label class="flex items-center gap-2"><input type="checkbox" ${S.pf ? 'checked' : ''} onchange="S.pf=this.checked?1:0;rn()"> Hanya produk promo</label><label class="flex items-center gap-2 mt-1"><input type="checkbox" checked onchange="tt('Semua produk yang tampil stok tersedia')"> Stok tersedia</label></div><button class="bt y w-full mt-4" onclick="rn();tt('Filter diterapkan (${L.length} produk)')">Terapkan Filter</button><button class="bt o w-full mt-2" onclick="resetCat()">Reset Filter</button><div class="c p-3 mt-4 text-xs mu flex gap-2">${ic('gift', 16)} Belanja grosir? Harga otomatis lebih hemat mulai 5 pak.</div></aside>${M() ? '' : logoCard}</div>`;
+  const sizeBox = `<div class="c ${M() ? 'p-4' : 'p-5'} mb-5"><b class="text-base">Cek ukuran yang pas</b><p class="mu text-xs mt-1 mb-3">Masukkan ukuran barang. Kami pilihkan plastik dengan kelonggaran ideal, sudah menghitung lipatan perekat.</p><div class="grid gap-2.5 items-end" style="grid-template-columns:${M() ? 'repeat(2,1fr)' : '1fr 1fr 1fr 1.2fr auto'}"><label class="text-xs font-semibold">Lebar barang<div class="relative mt-1"><input id="cat-sz-l" class="in" style="height:38px;padding-right:32px" type="number" min="1" placeholder="10"><span class="absolute right-3 top-2.5 text-xs mu">cm</span></div></label><label class="text-xs font-semibold">Panjang barang<div class="relative mt-1"><input id="cat-sz-p" class="in" style="height:38px;padding-right:32px" type="number" min="1" placeholder="15"><span class="absolute right-3 top-2.5 text-xs mu">cm</span></div></label><label class="text-xs font-semibold">Tebal <span class="mu font-normal">(opsional)</span><div class="relative mt-1"><input id="cat-sz-t" class="in" style="height:38px;padding-right:32px" type="number" min="0" placeholder="0"><span class="absolute right-3 top-2.5 text-xs mu">cm</span></div></label><label class="text-xs font-semibold">Jenis<select id="cat-sz-j" class="in mt-1" style="height:38px"><option value="semua">Semua</option><option value="lem">Dengan Lem (OPP)</option><option value="nonlem">Tanpa Lem / Ziplock</option></select></label><button class="bt y ${M() ? 'col-span-2' : ''}" style="height:38px;padding:0 18px" onclick="catInlineCalc()">Cek ukuran</button></div><div class="mt-3"><a class="text-xs font-semibold underline" style="color:var(--g)" onclick="modalInfo('Chat Admin')">Masih bingung? Tanya Admin via WA →</a></div></div>`;
+  return `<section class="w"><p class="text-xs mu mt-8"><a onclick="go('home')">Beranda</a> / Katalog Kemasan</p><div class="eb mt-3">Dipilih untuk usaha Anda</div><h1 class="h2 mt-1" style="font-size:${M() ? 26 : 34}px">Semua kemasan</h1><p class="mu mt-2 mb-5 text-[13px]">Harga per pak. Ukuran ditulis lebar × panjang, dalam cm.</p>${sizeBox}${S.kw ? `<div class="c p-2.5 px-3 text-[13px] mb-4 flex justify-between items-center" style="background:var(--sf)"><span>Hasil pencarian untuk: <b>"${esc(S.kw)}"</b> (${L.length} produk)</span><a class="text-xs font-semibold" style="color:var(--g)" onclick="S.kw='';rn()">Hapus pencarian ×</a></div>` : ''}<div class="gc">${M() ? `<div><button class="bt y w-full" onclick="S.fo=!S.fo;rn()">Filter Produk ${S.fo ? '▴' : '▾'}</button>${S.fo ? '<div class="mt-3">' + fl + '</div>' : ''}</div>` : fl}<div><div class="flex justify-between items-center mb-4 text-[13px] mu"><span>Menampilkan ${L.length ? '1–' + L.length : '0'} dari ${P.length} produk</span><select class="in" style="width:190px;height:38px" aria-label="Urutkan" onchange="S.ps=this.value;rn()"><option value="pop" ${S.ps == 'pop' ? 'selected' : ''}>Urutkan: Paling Populer</option><option value="lo" ${S.ps == 'lo' ? 'selected' : ''}>Harga Terendah</option><option value="hi" ${S.ps == 'hi' ? 'selected' : ''}>Harga Tertinggi</option></select></div>${L.length ? `<div class="g4" style="${M() ? '' : 'grid-template-columns:repeat(3,1fr)'}">${L.map(([p, i]) => pc(p, i)).join('')}</div><div class="flex justify-center gap-2 mt-6">${['‹', 1, 2, 3, '…', 6, '›'].map(x => `<a class="ck ${x == S.cpage ? 'sn' : ''}" style="width:34px;height:34px" onclick="if(typeof ${typeof x === 'number' ? x : "'" + x + "'"}==='number'){S.cpage=${typeof x === 'number' ? x : 1};rn()}else{tt('Menampilkan halaman '+S.cpage)}">${x}</a>`).join('')}</div><p class="text-center mu text-xs mt-3">${P.length} pilihan kemasan aktif untuk setiap tahap usaha Anda.</p>` : `<div class="c p-8 text-center"><b>Belum ada produk yang cocok</b><p class="mu my-2">Kurangi satu filter atau ubah kata kunci pencarian.</p><button class="bt o" onclick="resetCat()">Reset Filter</button></div>`}${M() ? logoCard : ''}<div class="c p-3 mt-5 text-[13px] flex justify-between items-center gap-2 flex-wrap"><span>${ic('gift', 16)} Butuh lebih dari 100 pak?</span><a class="font-semibold underline" onclick="modalRFQ()">Hubungi Tim Grosir · 0812-8888-6720</a></div></div></div></section>`;
 }
 
 // Detail Produk Multi-Ukuran
@@ -393,7 +448,7 @@ function cpFallback(txt, msg) {
   const ta = document.createElement('textarea');
   ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); } catch (e) {}
+  try { document.execCommand('copy'); } catch (e) { }
   document.body.removeChild(ta); tt(msg);
 }
 const cp = () => cpText('1234567890', 'Nomor rekening berhasil disalin');
@@ -702,7 +757,7 @@ function addNewProd() {
 }
 function onAdmSearch(el) {
   S.akw = el.value; const pos = el.selectionStart; rn();
-  const inp = $('#adm-search'); if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} }
+  const inp = $('#adm-search'); if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) { } }
 }
 
 function renderOrderCard([o, i]) {
