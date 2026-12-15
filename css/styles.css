@@ -182,7 +182,7 @@ a { cursor: pointer; text-decoration: none; }
 
 .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .g6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
-.g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.g5 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .g2 { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
 .gh { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
@@ -191,9 +191,8 @@ a { cursor: pointer; text-decoration: none; }
 
 .m .g4 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .m .g6 { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.m .g5 { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-.m .g5::-webkit-scrollbar { display: none; }
-.m .g5 a { flex: none; border: 1px solid var(--bd); border-radius: 10px; background: #fff; padding: 8px 12px; font-size: 12px; }
+.m .g5 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.m .g5 a { border: 1px solid var(--bd); border-radius: 10px; background: #fff; padding: 8px 10px; font-size: 12px; }
 .m .g3, .m .g2, .m .gh, .m .gc, .m .gd { grid-template-columns: 1fr; }
 .m .gh { gap: 16px; }
 
